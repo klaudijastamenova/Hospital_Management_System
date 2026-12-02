@@ -1,0 +1,100 @@
+﻿
+@model HospitalManagementSystem.Domain.DTO.UpdatePatientDTO
+
+@{
+    ViewData["Title"] = "Edit Patient Record";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container mt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-warning text-dark py-3">
+            <h4 class="mb-0 fw-bold"><i class="fas fa-user-edit me-2"></i> Update Patient Record</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <div class="col-md-6 border-end">
+                        <h5 class="text-primary mb-4 border-bottom pb-2">Personal Information</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-bold">Full Name</label>
+                            <input asp-for="Name" class="form-control bg-light" placeholder="Enter full name" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DateOfBirth" class="form-label fw-bold">Date of Birth</label>
+                                <input asp-for="DateOfBirth" class="form-control" type="date" />
+                                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Gender" class="form-label fw-bold">Gender</label>
+                                <select asp-for="Gender" class="form-select">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span asp-validation-for="Gender" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-envelope text-muted"></i></span>
+                                <input asp-for="Email" class="form-control" type="email" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label fw-bold">Contact Phone</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-phone text-muted"></i></span>
+                                <input asp-for="Phone" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 ps-md-4">
+                        <h5 class="text-primary mb-4 border-bottom pb-2">Medical Data & Location</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label fw-bold">Residential Address</label>
+                            <textarea asp-for="Address" class="form-control" rows="2" placeholder="Street, number, city..."></textarea>
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MedicalHistory" class="form-label fw-bold text-danger">Medical History / Allergies</label>
+                            <textarea asp-for="MedicalHistory" class="form-control border-warning" rows="6"
+                                      placeholder="Add new information regarding the patient's health status..."></textarea>
+                            <span asp-validation-for="MedicalHistory" class="text-danger small"></span>
+                            <div class="form-text small"><i class="fas fa-info-circle me-1"></i> This field is for critical medical notes.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-4 mt-4 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                        <i class="fas fa-undo me-1"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-warning px-5 shadow-sm fw-bold">
+                        <i class="fas fa-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

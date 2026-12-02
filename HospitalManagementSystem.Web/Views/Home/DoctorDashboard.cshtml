@@ -1,0 +1,165 @@
+﻿@model IEnumerable<HospitalManagementSystem.Domain.DTO.AppointmentDTO>
+
+<div class="d-flex" id="wrapper" style="background-color: #f8f9fa;">
+    <div class="bg-white border-end" id="sidebar-wrapper" style="width: 250px; min-height: 100vh;">
+        <div class="sidebar-heading p-4 fw-bold text-primary fs-5 border-bottom">
+            <i class="fas fa-clinic-medical me-2"></i>HMS Pro
+        </div>
+        <div class="list-group list-group-flush p-2">
+            <a asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action border-0 active rounded-3 mb-1">
+                <i class="fas fa-th-large me-2"></i> Dashboard
+            </a>
+            <a asp-controller="Appointments" asp-action="Index" class="list-group-item list-group-item-action border-0 rounded-3 mb-1 text-muted">
+                <i class="fas fa-calendar-alt me-2"></i> My Appointments
+            </a>
+            <a asp-controller="Prescriptions" asp-action="Index" class="list-group-item list-group-item-action border-0 rounded-3 mb-1 text-muted">
+                <i class="fas fa-file-prescription me-2"></i> Prescriptions
+            </a>
+            <hr class="text-muted">
+            <div class="small fw-bold text-uppercase text-muted px-3 mb-2">Patient Tools</div>
+            <a asp-controller="Patients" asp-action="Index" class="list-group-item list-group-item-action border-0 rounded-3 mb-1 text-muted">
+                <i class="fas fa-users me-2"></i> Patient List
+            </a>
+        </div>
+    </div>
+
+    <div id="page-content-wrapper" class="w-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-0">Hello, @ViewBag.DoctorName</h4>
+                <p class="text-muted small">You have @ViewBag.TodayCount appointments scheduled for today.</p>
+            </div>
+            <div class="d-flex align-items-center bg-white p-2 rounded-pill shadow-sm px-3 border">
+                <i class="fas fa-clock text-primary me-2"></i>
+                <span class="fw-bold">@DateTime.Now.ToString("HH:mm")</span>
+                <span class="mx-2 text-muted">|</span>
+                <span class="text-muted">@DateTime.Today.ToString("MMM dd, yyyy")</span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                @if (ViewBag.NextPatient != null)
+                {
+                    <div class="card border-0 shadow-sm bg-primary text-white mb-4 position-relative overflow-hidden">
+                        <div class="card-body p-4 position-relative" style="z-index: 2;">
+                            <h6 class="text-white-50 text-uppercase small fw-bold">Up Next</h6>
+                            <div class="d-flex align-items-center mt-3">
+                                <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h3 class="mb-0 fw-bold">@ViewBag.NextPatient.PatientName</h3>
+                                    <span>Time: <strong>@ViewBag.NextPatient.AppointmentDate.ToString("HH:mm")</strong></span>
+                                </div>
+                                <div class="ms-auto">
+                                    <a asp-controller="Prescriptions" asp-action="Create" asp-route-patientId="@ViewBag.NextPatient.PatientId" class="btn btn-light rounded-pill px-4 fw-bold text-primary shadow-sm">
+                                        Open Case
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <i class="fas fa-stethoscope position-absolute" style="right: -20px; bottom: -20px; font-size: 8rem; opacity: 0.1;"></i>
+                    </div>
+                }
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="mb-0 fw-bold">Today's Schedule</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            @if (Model.Any())
+                            {
+                                foreach (var app in Model)
+                                {
+                                    <div class="list-group-item border-0 p-4 border-start border-4 @(app.AppointmentDate < DateTime.Now ? "border-light opacity-75" : "border-primary")">
+                                        <div class="row align-items-center">
+                                            <div class="col-auto">
+                                                <div class="fw-bold text-dark fs-5">@app.AppointmentDate.ToString("HH:mm")</div>
+                                                <div class="small text-muted">@app.Status</div>
+                                            </div>
+                                            <div class="col">
+                                                <div class="fw-bold text-dark">@app.PatientName</div>
+                                                <div class="small text-muted">@app.Reason</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <a asp-controller="Prescriptions" asp-action="Create" asp-route-patientId="@app.PatientId" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                                    <i class="fas fa-pills me-1"></i> Prescribe
+                                                </a>
+                                                <a asp-controller="Appointments" asp-action="Details" asp-route-id="@app.Id" class="btn btn-sm btn-light rounded-pill px-3">
+                                                    <i class="fas fa-info-circle"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="p-5 text-center text-muted">
+                                    <i class="fas fa-calendar-check fa-3x mb-3 opacity-25"></i>
+                                    <p>No appointments for today.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4 text-center">
+                        <div class="text-primary fs-1 mb-2"><i class="fas fa-user-md"></i></div>
+                        <h5 class="fw-bold">Summary Stats</h5>
+                        <hr>
+                        <div class="row mt-3">
+                            <div class="col-6 border-end">
+                                <h4 class="fw-bold mb-0">@ViewBag.TotalMyAppointments</h4>
+                                <small class="text-muted">Total Visits</small>
+                            </div>
+                            <div class="col-6">
+                                <h4 class="fw-bold mb-0">@ViewBag.MyUniquePatients</h4>
+                                <small class="text-muted">My Patients</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase">Actions</h6>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary rounded-3 py-2 text-start">
+                                <i class="fas fa-plus-circle me-2"></i> Book New Appointment
+                            </a>
+                            <a asp-controller="Prescriptions" asp-action="Index" class="btn btn-light rounded-3 py-2 text-start border">
+                                <i class="fas fa-history me-2 text-warning"></i> Prescription Records
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #sidebar-wrapper .list-group-item.active {
+        background-color: #e7f1ff;
+        color: #0d6efd !important;
+        font-weight: 600;
+    }
+
+    .list-group-item-action:hover {
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        border-radius: 15px;
+    }
+
+    .shadow-sm {
+        box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important;
+    }
+</style>

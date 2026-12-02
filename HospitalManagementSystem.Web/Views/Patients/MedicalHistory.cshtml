@@ -1,0 +1,275 @@
+﻿@using HospitalManagementSystem.Domain.DTO
+@{
+    ViewData["Title"] = "Medical History";
+    var patient = ViewBag.Patient as PatientDTO;
+    var appointments = ViewBag.Appointments as IEnumerable<AppointmentDTO>;
+    var prescriptions = ViewBag.Prescriptions as IEnumerable<PrescriptionDTO>;
+    var medicalRecords = ViewBag.MedicalRecords as IEnumerable<MedicalRecordDTO>;
+}
+
+@if (patient == null)
+{
+    <div class="container mt-5">
+        <div class="alert alert-warning shadow-sm">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <strong>Error:</strong> Patient data could not be loaded.
+        </div>
+        <a asp-action="Index" class="btn btn-secondary mt-3"><i class="fas fa-arrow-left"></i> Back to List</a>
+    </div>
+}
+else
+{
+    <div class="medical-history-container container py-4">
+        <div class="patient-header card shadow-sm mb-4 border-0 border-start border-5 border-primary">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center">
+                            <div class="patient-avatar me-4">
+                                <i class="fas fa-user-circle fa-4x text-primary"></i>
+                            </div>
+                            <div>
+                                <h2 class="mb-1 fw-bold text-dark">@patient.Name</h2>
+                                <p class="mb-2">
+                                    <span class="me-3">
+                                        <i class="fas fa-calendar-alt text-muted me-1"></i>
+                                        <strong>DOB:</strong> @patient.DateOfBirth.ToString("dd MMM yyyy")
+                                    </span>
+                                    <span class="badge bg-info text-dark shadow-sm">@patient.Age years old</span>
+                                </p>
+                                <div class="text-muted small">
+                                    <span class="me-3"><i class="fas fa-venus-mars me-1"></i> @patient.Gender</span>
+                                    <span class="me-3"><i class="fas fa-envelope me-1"></i> @patient.Email</span>
+                                    <span><i class="fas fa-phone me-1"></i> @patient.Phone</span>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    <i class="fas fa-map-marker-alt me-1"></i> @patient.Address
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="btn-group shadow-sm">
+                            @if (User.IsInRole("Admin") || User.IsInRole("Doctor"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@patient.Id" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            }
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs nav-tabs-custom mb-4" id="historyTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#appointments" type="button" role="tab">
+                    <i class="fas fa-calendar-check me-1"></i> Appointments
+                    <span class="badge rounded-pill bg-primary ms-1">@(appointments?.Count() ?? 0)</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#prescriptions" type="button" role="tab">
+                    <i class="fas fa-pills me-1"></i> Prescriptions
+                    <span class="badge rounded-pill bg-success ms-1">@(prescriptions?.Count() ?? 0)</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#records" type="button" role="tab">
+                    <i class="fas fa-file-medical me-1"></i> Medical Records
+                    <span class="badge rounded-pill bg-info ms-1 text-dark">@(medicalRecords?.Count() ?? 0)</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="appointments" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-history me-2"></i>Visit History</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (appointments != null && appointments.Any())
+                        {
+                            <div class="timeline">
+                                @foreach (var appointment in appointments.OrderByDescending(a => a.AppointmentDate))
+                                {
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-primary"></div>
+                                        <div class="timeline-content card border-0 shadow-sm bg-light">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <h6 class="fw-bold mb-1">
+                                                        Dr. @appointment.DoctorName
+                                                        <span class="badge bg-@(appointment.Status == "Completed" ? "success" : appointment.Status == "Cancelled" ? "danger" : "info") ms-2">
+                                                            @appointment.Status
+                                                        </span>
+                                                    </h6>
+                                                    <small class="text-muted">@appointment.AppointmentDate.ToString("dd MMM yyyy, HH:mm")</small>
+                                                </div>
+                                                <p class="mb-1"><strong>Reason for Visit:</strong> @appointment.Reason</p>
+                                                @if (!string.IsNullOrEmpty(appointment.Notes))
+                                                {
+                                                    <p class="mb-0 text-muted small"><strong>Clinical Notes:</strong> @appointment.Notes</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No appointments found for this patient.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="prescriptions" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-prescription-bottle me-2"></i>Active & Past Medications</h5>
+                        @if (User.IsInRole("Doctor"))
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Create" asp-route-patientId="@patient.Id" class="btn btn-light btn-sm fw-bold shadow-sm text-success">
+                                <i class="fas fa-plus"></i> New Prescription
+                            </a>
+                        }
+                    </div>
+                    <div class="card-body">
+                        @if (prescriptions != null && prescriptions.Any())
+                        {
+                            <div class="row g-4">
+                                @foreach (var prescription in prescriptions.OrderByDescending(p => p.DateIssued))
+                                {
+                                    <div class="col-md-6">
+                                        <div class="prescription-card border rounded shadow-sm">
+                                            <div class="prescription-header p-3 bg-success text-white d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0 fw-bold">@prescription.MedicineName</h6>
+                                                <small class="opacity-75">Issued: @prescription.DateIssued.ToString("dd MMM yyyy")</small>
+                                            </div>
+                                            <div class="prescription-body p-3 bg-light">
+                                                <p class="mb-1 small"><strong>Prescribing Doctor:</strong> @prescription.DoctorName</p>
+                                                <p class="mb-1 small"><strong>Dosage:</strong> @prescription.Dosage</p>
+                                                <p class="mb-1 small"><strong>Duration:</strong> @prescription.Duration days</p>
+                                                <hr class="my-2">
+                                                <p class="mb-0 small"><strong>Instructions:</strong> @prescription.Instructions</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No prescriptions found.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="records" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-info text-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-notes-medical me-2"></i>Clinical Documentation</h5>
+                        @if (User.IsInRole("Doctor"))
+                        {
+                            <a asp-controller="MedicalRecords" asp-action="Create" asp-route-patientId="@patient.Id" class="btn btn-light btn-sm fw-bold shadow-sm text-info">
+                                <i class="fas fa-plus"></i> Add Diagnosis
+                            </a>
+                        }
+                    </div>
+                    <div class="card-body">
+                        @if (medicalRecords != null && medicalRecords.Any())
+                        {
+                            @foreach (var record in medicalRecords.OrderByDescending(r => r.DateCreated))
+                            {
+                                <div class="record-card border rounded mb-3 shadow-sm overflow-hidden">
+                                    <div class="record-header d-flex justify-content-between align-items-center p-3 bg-light border-bottom">
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">Diagnosis: @record.Diagnosis</h6>
+                                            <small class="text-muted">Attending: @record.DoctorName</small>
+                                        </div>
+                                        <span class="badge bg-info text-dark">@record.DateCreated.ToString("dd MMM yyyy")</span>
+                                    </div>
+                                    <div class="record-body p-3 bg-white">
+                                        <p class="mb-0"><strong>Recommended Treatment:</strong> @record.Treatment</p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-file-medical fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No medical records found.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .nav-tabs-custom .nav-link {
+        border: none;
+        color: #64748b;
+        font-weight: 500;
+        padding: 1rem 1.5rem;
+    }
+
+        .nav-tabs-custom .nav-link.active {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+            background: transparent;
+        }
+
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 2rem;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -22px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 2px #2563eb;
+    }
+
+    .record-card {
+        transition: transform 0.2s;
+    }
+
+        .record-card:hover {
+            transform: translateY(-2px);
+        }
+</style>

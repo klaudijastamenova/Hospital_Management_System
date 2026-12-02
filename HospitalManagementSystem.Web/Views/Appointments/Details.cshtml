@@ -1,0 +1,130 @@
+﻿
+@model HospitalManagementSystem.Domain.DTO.AppointmentDTO
+
+@{
+    ViewData["Title"] = "Appointment Details";
+    string? currentUserName = User.Identity?.Name;
+    string? patientEmail = ViewBag.PatientEmail as string;
+    bool isOwner = !string.IsNullOrEmpty(currentUserName) &&
+                   !string.IsNullOrEmpty(patientEmail) &&
+                   currentUserName.Equals(patientEmail, StringComparison.OrdinalIgnoreCase);
+
+    bool isAdminOrDoctor = User.IsInRole("Admin") || User.IsInRole("Doctor");
+}
+
+<div class="container mt-4">
+    @if (!isAdminOrDoctor && !isOwner)
+    {
+        <div class="alert alert-danger shadow border-start border-4 border-danger">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-user-shield fa-2x me-3"></i>
+                <div>
+                    <h4 class="alert-heading mb-1">Access Denied</h4>
+                    <p class="mb-0">You do not have permission to view the details of this medical appointment.</p>
+                </div>
+            </div>
+            <hr>
+            <a asp-action="Index" class="btn btn-outline-danger">Return to List</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-primary fw-bold"><i class="far fa-calendar-check me-2"></i>Appointment Details</h2>
+            <span class="badge bg-light text-dark border shadow-sm p-2">ID: #@Model.Id</span>
+        </div>
+        <hr />
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold">Medical Appointment Information</h5>
+                <i class="fas fa-file-medical fa-lg"></i>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-6 border-end">
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-bold small text-uppercase">Patient:</div>
+                            <div class="col-sm-8 fs-5 fw-bold">@Model.PatientName</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-bold small text-uppercase">Doctor:</div>
+                            <div class="col-sm-8 text-primary fw-bold">@Model.DoctorName</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-bold small text-uppercase">Date & Time:</div>
+                            <div class="col-sm-8 text-dark">
+                                <i class="far fa-clock text-info me-1"></i> @Model.AppointmentDate.ToString("MM/dd/yyyy HH:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 ps-md-4">
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-bold small text-uppercase">Status:</div>
+                            <div class="col-sm-8">
+                                @{
+                                    var currentStatus = Model.Status ?? "Unknown";
+                                    var badgeClass = currentStatus switch
+                                    {
+                                        "Scheduled" => "bg-info",
+                                        "Completed" => "bg-success",
+                                        "Cancelled" => "bg-danger",
+                                        _ => "bg-secondary"
+                                    };
+                                }
+                                <span class="badge @badgeClass fs-6 px-3 rounded-pill">@currentStatus</span>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-bold small text-uppercase">Reason:</div>
+                            <div class="col-sm-8 font-italic text-secondary">
+                                <i class="fas fa-quote-left me-1 small"></i>
+                                @(Model.Reason ?? "Not specified")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted fw-bold mb-3 text-uppercase">
+                            <i class="fas fa-notes-medical me-2"></i>Clinical Notes
+                        </h6>
+                        <div class="p-3 bg-light rounded border border-info shadow-sm">
+                            <p class="mb-0 text-dark">
+                                @(string.IsNullOrEmpty(Model.Notes) ? "No clinical notes provided for this session." : Model.Notes)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light py-3 border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="@(ViewBag.ReturnUrl ?? Url.Action("Index", "Home"))" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+
+                    <div class="btn-group gap-2">
+                        @if (isAdminOrDoctor)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning px-4 text-dark fw-bold shadow-sm">
+                                <i class="fas fa-edit me-1"></i> Edit
+                            </a>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger px-4 shadow-sm">
+                                <i class="fas fa-trash me-1"></i> Delete
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

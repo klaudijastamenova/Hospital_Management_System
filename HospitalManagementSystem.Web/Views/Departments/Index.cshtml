@@ -1,0 +1,94 @@
+﻿
+@model IEnumerable<HospitalManagementSystem.Domain.DTO.DepartmentDTO>
+
+@{
+    ViewData["Title"] = "Departments";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h2 class="mb-0 text-dark font-weight-bold">
+                        <i class="fas fa-hospital-alt text-primary"></i> Hospital Departments
+                    </h2>
+                </div>
+                <div class="col text-end">
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Create" class="btn btn-success shadow-sm">
+                            <i class="fas fa-plus-circle"></i> Add New Department
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted fw-bold">
+                        <tr>
+                            <th class="ps-4">Name</th>
+                            <th>Description</th>
+                            <th>Location</th>
+                            <th>Head Doctor</th>
+                            @if (isAdmin)
+                            {
+                                <th class="text-center">Management</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var dept in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">@dept.Name</td>
+                                    <td>
+                                        <span class="text-muted small">@dept.Description</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary rounded-pill">
+                                            <i class="fas fa-layer-group small"></i> Floor @dept.Floor
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-md me-2 text-primary"></i>
+                                            <span>@(dept.HeadDoctorName ?? "TBD")</span>
+                                        </div>
+                                    </td>
+                                    @if (isAdmin)
+                                    {
+                                        <td class="text-center">
+                                            <div class="btn-group">
+                                                <a asp-action="Edit" asp-route-id="@dept.Id" class="btn btn-sm btn-outline-warning" title="Edit Structure">
+                                                    <i class="fas fa-pen"></i>
+                                                </a>
+                                                <a asp-action="Delete" asp-route-id="@dept.Id" class="btn btn-sm btn-outline-danger" title="Remove Department">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="@(isAdmin ? 5 : 4)" class="text-center py-5">
+                                    <p class="text-muted mb-0">No departments found in the system.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

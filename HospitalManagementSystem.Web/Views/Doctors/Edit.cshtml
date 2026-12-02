@@ -1,0 +1,122 @@
+﻿@model HospitalManagementSystem.Domain.DTOs.UpdateDoctorDTO
+
+@{
+    ViewData["Title"] = "Edit Doctor";
+    var departments = ViewBag.Departments as IEnumerable<HospitalManagementSystem.Domain.DTO.DepartmentDTO>
+                      ?? Enumerable.Empty<HospitalManagementSystem.Domain.DTO.DepartmentDTO>();
+}
+
+<div class="container mt-4">
+    @if (!User.IsInRole("Admin"))
+    {
+        <div class="alert alert-danger shadow-sm d-flex align-items-center" role="alert">
+            <i class="fas fa-exclamation-triangle me-3 fa-2x"></i>
+            <div>
+                <h4 class="alert-heading">Access Denied!</h4>
+                <p>You do not have the necessary permissions to modify medical staff records.</p>
+                <hr>
+                <a asp-action="Index" class="btn btn-outline-danger">Back to List</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-warning text-dark py-3">
+                <h3 class="mb-0 fw-bold"><i class="fas fa-user-edit me-2"></i> Edit Doctor Profile</h3>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row">
+                        <div class="col-md-6 border-end">
+                            <h5 class="text-muted mb-4 border-bottom pb-2">Personal Information</h5>
+
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label fw-bold">Full Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input asp-for="Name" class="form-control" />
+                                </div>
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input asp-for="Email" class="form-control" type="email" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Phone" class="form-label fw-bold">Phone Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input asp-for="Phone" class="form-control" />
+                                </div>
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 ps-md-4">
+                            <h5 class="text-muted mb-4 border-bottom pb-2">Professional Details</h5>
+
+                            <div class="mb-3">
+                                <label asp-for="Specialty" class="form-label fw-bold">Specialization</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-stethoscope"></i></span>
+                                    <input asp-for="Specialty" class="form-control" />
+                                </div>
+                                <span asp-validation-for="Specialty" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="LicenseNumber" class="form-label fw-bold">Medical License No.</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-id-badge"></i></span>
+                                    <input asp-for="LicenseNumber" class="form-control" />
+                                </div>
+                                <span asp-validation-for="LicenseNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="YearsOfExperience" class="form-label fw-bold">Experience (Years)</label>
+                                    <input asp-for="YearsOfExperience" class="form-control" type="number" />
+                                    <span asp-validation-for="YearsOfExperience" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="DepartmentId" class="form-label fw-bold">Department</label>
+                                    <select asp-for="DepartmentId" class="form-select border-warning"
+                                            asp-items="@(new SelectList(departments, "Id", "Name"))">
+                                        <option value="">-- Change Dept --</option>
+                                    </select>
+                                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-undo me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning px-5 fw-bold shadow-sm">
+                            <i class="fas fa-save me-1"></i> Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

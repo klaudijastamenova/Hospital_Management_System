@@ -1,0 +1,110 @@
+﻿
+@model IEnumerable<HospitalManagementSystem.Domain.DTO.AppointmentDTO>
+
+@{
+    ViewData["Title"] = "Upcoming Appointments";
+    bool isAdmin = User.IsInRole("Admin");
+    bool isDoctor = User.IsInRole("Doctor");
+    bool isPatient = User.IsInRole("Patient");
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-0"><i class="fas fa-bell"></i> Upcoming Appointments</h2>
+            <p class="text-muted small">View and manage all your scheduled medical visits and procedures.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary shadow-sm">
+            <i class="fas fa-list"></i> All Appointments
+        </a>
+    </div>
+
+    <div class="alert alert-primary d-flex align-items-center shadow-sm" role="alert">
+        <i class="fas fa-info-circle me-3 fa-lg"></i>
+        <div>
+            <strong>Notice:</strong> Only appointments with a <strong>Scheduled</strong> status for future dates are displayed here.
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-info">
+                        <tr>
+                            @if (!isPatient)
+                            {
+                                <th><i class="fas fa-user"></i> Patient</th>
+                            }
+                            @if (!isDoctor)
+                            {
+                                <th><i class="fas fa-user-md"></i> Doctor</th>
+                            }
+                            <th><i class="fas fa-calendar-day"></i> Date & Time</th>
+                            <th><i class="fas fa-stethoscope"></i> Reason</th>
+                            <th class="text-end px-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var appointment in Model)
+                            {
+                                <tr>
+                                    @if (!isPatient)
+                                    {
+                                        <td><span class="fw-bold text-dark">@appointment.PatientName</span></td>
+                                    }
+                                    @if (!isDoctor)
+                                    {
+                                        <td><span>@appointment.DoctorName</span></td>
+                                    }
+
+                                    <td>
+                                        <span class="badge bg-light text-dark border p-2">
+                                            <i class="far fa-clock text-primary me-1"></i>
+                                            @appointment.AppointmentDate.ToString("MM/dd/yyyy HH:mm")
+                                        </span>
+                                    </td>
+
+                                    <td><span class="text-muted italic">@appointment.Reason</span></td>
+
+                                    <td class="text-end px-4">
+                                        <div class="btn-group shadow-sm">
+                                            <a asp-action="Details" asp-route-id="@appointment.Id" class="btn btn-sm btn-info text-white" title="View Details">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+
+                                            @if (isAdmin || isDoctor)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@appointment.Id" class="btn btn-sm btn-warning" title="Edit Appointment">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-calendar-times fa-3x mb-3 text-secondary"></i>
+                                        <h5>No Upcoming Appointments</h5>
+                                        <p>You don't have any scheduled sessions at the moment.</p>
+                                        @if (isPatient)
+                                        {
+                                            <a asp-action="Create" class="btn btn-sm btn-success mt-2">Book Now</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

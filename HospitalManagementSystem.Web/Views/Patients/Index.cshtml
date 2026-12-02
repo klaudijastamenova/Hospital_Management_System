@@ -1,0 +1,133 @@
+﻿@model IEnumerable<HospitalManagementSystem.Domain.DTO.PatientDTO>
+
+@{
+    ViewData["Title"] = "Patient Registry";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <h2 class="text-teal fw-bold mb-0"><i class="fas fa-users-medical"></i> Patient Registry</h2>
+                    <p class="text-muted mb-0">Total Registered: <strong>@Model?.Count()</strong></p>
+                </div>
+                <div class="col-md-5">
+                    <form method="get" asp-action="Index" class="d-flex">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="searchTerm" class="form-control border-start-0 shadow-none"
+                                   placeholder="Search by name or email..." value="@ViewBag.CurrentSearch">                            <button type="submit" class="btn btn-teal text-white" style="background-color: #008080;">Search</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-3 text-end">
+                    @if (isAdmin || User.IsInRole("Staff"))
+                    {
+                        <a asp-action="Create" class="btn btn-success shadow-sm rounded-pill px-4">
+                            <i class="fas fa-plus"></i> New Patient
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #f8f9fa;">
+                    <tr>
+                        <th class="ps-4">Patient</th>
+                        <th>Age/Gender</th>
+                        <th>Contact</th>
+                        <th>Schedules</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var patient in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-3 bg-teal-soft rounded-circle d-flex align-items-center justify-content-center"
+                                             style="width: 45px; height: 45px; background-color: #e0f2f2; color: #008080;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">@patient.Name</div>
+                                            <small class="text-muted">ID: #@patient.Id</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="mb-1">@patient.Age yrs.</div>
+                                    <span class="badge @(patient.Gender == "Male" ? "bg-primary-subtle text-primary" : "bg-danger-subtle text-danger") px-2">
+                                        @patient.Gender
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="small"><i class="fas fa-envelope text-muted me-1"></i> @patient.Email</div>
+                                    <div class="small"><i class="fas fa-phone text-muted me-1"></i> @patient.Phone</div>
+                                </td>
+                                <td>
+                                    <a asp-controller="Appointments" asp-action="PatientAppointments" asp-route-patientId="@patient.Id" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                        <i class="fas fa-calendar-alt me-1"></i> View History
+                                    </a>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm">
+                                        <a asp-action="Details" asp-route-id="@patient.Id" class="btn btn-sm btn-info text-white" title="Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        @if (isAdmin || User.IsInRole("Staff"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@patient.Id" class="btn btn-sm btn-warning" title="Edit">
+                                                <i class="fas fa-edit text-white"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@patient.Id" class="btn btn-sm btn-danger" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-search fa-3x mb-3 opacity-25"></i>
+                                    <p class="mb-0">No patients found matching your criteria.</p>
+                                    @if (isAdmin || User.IsInRole("Staff"))
+                                    {
+                                        <a asp-action="Create" class="btn btn-link">Add your first patient</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-teal-soft {
+        background-color: #e0f2f2;
+    }
+
+    .text-teal {
+        color: #008080;
+    }
+
+    .btn-teal:hover {
+        background-color: #006666;
+    }
+</style>

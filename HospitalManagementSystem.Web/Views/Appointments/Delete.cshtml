@@ -1,0 +1,90 @@
+﻿
+@model HospitalManagementSystem.Domain.DTO.AppointmentDTO
+
+@{
+    ViewData["Title"] = "Delete Appointment";
+}
+
+<div class="container mt-5">
+    @* 1. ACCESS DENIED UI: For non-Admin users *@
+    @if (!User.IsInRole("Admin"))
+    {
+        <div class="row justify-content-center">
+            <div class="col-md-6 text-center">
+                <div class="alert alert-warning shadow">
+                    <h1 class="display-1 text-danger"><i class="fas fa-lock"></i></h1>
+                    <h3 class="text-dark">Access Restricted</h3>
+                    <p class="text-muted">Only administrators have permission to delete appointments from the system.</p>
+                    <hr />
+                    <a asp-action="Index" class="btn btn-primary">Go Back</a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @* 2. PROFESSIONAL ADMIN DELETE VIEW *@
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-danger shadow-lg">
+                    <div class="card-header bg-danger text-white py-3">
+                        <h4 class="mb-0"><i class="fas fa-trash-alt me-2"></i> Confirm Appointment Deletion</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-light border-start border-danger border-4 py-3">
+                            @* <h5 class="text-danger fw-bold">Are you sure?</h5> *@
+                            <p class="mb-0 text-muted">This action will permanently remove the appointment and free up the time slot for other patients.</p>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-sm-6 mb-3">
+                                <label class="text-muted small d-block fw-bold text-uppercase">Patient</label>
+                                <p class="fs-5 mb-0">@Model.PatientName</p>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="text-muted small d-block fw-bold text-uppercase">Doctor</label>
+                                <p class="fs-5 mb-0">@Model.DoctorName</p>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="text-muted small d-block fw-bold text-uppercase">Date & Time</label>
+                                <p class="text-primary fs-5 mb-0">
+                                    <i class="far fa-calendar-alt me-1"></i> @Model.AppointmentDate.ToString("MM/dd/yyyy HH:mm")
+                                </p>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="text-muted small d-block fw-bold text-uppercase">Status</label>
+                                @{
+                                    var badgeClass = Model.Status switch
+                                    {
+                                        "Scheduled" => "bg-info text-white",
+                                        "Completed" => "bg-success",
+                                        "Cancelled" => "bg-danger",
+                                        _ => "bg-secondary"
+                                    };
+                                }
+                                <span class="badge @badgeClass rounded-pill px-3">@Model.Status</span>
+                            </div>
+                            <div class="col-sm-12 mt-3">
+                                <label class="text-muted small d-block fw-bold text-uppercase">Reason for Visit</label>
+                                <p class="p-3 bg-light rounded border text-dark italic">
+                                    <i class="fas fa-quote-left me-2 text-muted"></i>@Model.Reason
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between bg-white py-4 px-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" asp-for="Id" />
+                            <button type="submit" class="btn btn-danger px-4 shadow">
+                                <i class="fas fa-check-circle me-1"></i> Confirm Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

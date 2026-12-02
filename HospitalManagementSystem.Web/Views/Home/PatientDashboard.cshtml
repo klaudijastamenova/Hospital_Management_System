@@ -1,0 +1,308 @@
+﻿@model IEnumerable<HospitalManagementSystem.Domain.DTO.AppointmentDTO>
+
+@{
+    ViewData["Title"] = "My Dashboard";
+    var userEmail = User.Identity?.Name;
+}
+
+<div class="patient-dashboard">
+    <div class="welcome-card mb-4">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 mb-3">
+                            <i class="fas fa-user-circle text-primary"></i>
+                            Welcome Back!
+                        </h1>
+                        <p class="lead text-muted mb-4">
+                            Manage your appointments and health records all in one place.
+                        </p>
+                        <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-calendar-plus"></i> Schedule Appointment
+                        </a>
+                        <a asp-controller="Drugs" asp-action="Search" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-pills"></i> Search Medications
+                        </a>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-heartbeat fa-8x text-primary opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <a asp-controller="Appointments" asp-action="Index" class="text-decoration-none">
+                <div class="stat-card bg-gradient-info">
+                    <div class="stat-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <h3>@ViewBag.UpcomingCount</h3>
+                            <p>Upcoming Appointments</p>
+                        </div>
+                    </div>
+                    <div class="stat-footer">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Doctors" asp-action="Index" class="text-decoration-none">
+                <div class="stat-card bg-gradient-success">
+                    <div class="stat-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div>
+                            <h3>Doctors</h3>
+                            <p>Medical Team</p>
+                        </div>
+                    </div>
+                    <div class="stat-footer">
+                        View Doctors <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Drugs" asp-action="Search" class="text-decoration-none">
+                <div class="stat-card bg-gradient-warning">
+                    <div class="stat-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div>
+                            <h3>Medications</h3>
+                            <p>Drug Information</p>
+                        </div>
+                    </div>
+                    <div class="stat-footer">
+                        Search Drugs <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-calendar-alt text-info"></i> My Upcoming Appointments
+                </h4>
+                <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var appointment in Model)
+                    {
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">
+                                        <i class="fas fa-user-md text-primary"></i> @appointment.DoctorName
+                                    </h5>
+                                    <p class="mb-1 text-muted">
+                                        <i class="far fa-calendar me-2"></i>
+                                        @appointment.AppointmentDate.ToString("dddd, MMMM dd, yyyy 'at' HH:mm")
+                                    </p>
+                                    <p class="mb-0">
+                                        <strong>Reason:</strong> @appointment.Reason
+                                    </p>
+                                </div>
+                                <div>
+                                    <span class="badge bg-info fs-6">@appointment.Status</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                    <p class="text-muted">No upcoming appointments</p>
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Schedule Your First Appointment
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="action-card">
+                <div class="action-icon bg-primary">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h5>Book Appointment</h5>
+                <p class="text-muted">Schedule a visit with your doctor</p>
+                <a asp-controller="Appointments" asp-action="Create" class="btn btn-outline-primary">
+                    Schedule Now
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="action-card">
+                <div class="action-icon bg-success">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <h5>Search Medications</h5>
+                <p class="text-muted">Find information about drugs</p>
+                <a asp-controller="Drugs" asp-action="Search" class="btn btn-outline-success">
+                    Search Drugs
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="action-card">
+                <div class="action-icon bg-info">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h5>Departments</h5>
+                <p class="text-muted">View hospital departments</p>
+                <a asp-controller="Departments" asp-action="Index" class="btn btn-outline-info">
+                    View Departments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .welcome-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        color: white;
+    }
+
+        .welcome-card .card {
+            background: white;
+            border-radius: 20px;
+        }
+
+    .stat-card {
+        border-radius: 15px;
+        padding: 2rem;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .stat-content {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .stat-icon {
+        font-size: 3rem;
+        opacity: 0.8;
+    }
+
+    .stat-card h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-card p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+        .action-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transform: translateY(-5px);
+        }
+
+    .action-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 2rem;
+        color: white;
+    }
+
+    .list-group-item-action:hover {
+        background-color: #f8f9fa;
+    }
+
+    .stat-card {
+        display: block;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        color: white;
+        text-decoration: none;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            color: white;
+        }
+
+    .stat-content {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 2rem;
+    }
+
+    .stat-footer {
+        padding: 0.75rem 2rem;
+        background: rgba(0,0,0,0.1);
+        text-align: center;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .stat-footer:hover {
+            background: rgba(0,0,0,0.2);
+        }
+
+
+</style>

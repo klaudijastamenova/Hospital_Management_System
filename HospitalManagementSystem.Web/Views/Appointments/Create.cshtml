@@ -1,0 +1,139 @@
+﻿@model HospitalManagementSystem.Domain.DTO.CreateAppointmentDTO
+
+@{
+    ViewData["Title"] = "Schedule Appointment";
+    var isPatient = ViewBag.IsPatient ?? false;
+    var currentPatient = ViewBag.CurrentPatient as HospitalManagementSystem.Domain.DTO.PatientDTO;
+}
+
+<div class="container">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+   
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-warning text-dark">
+            <h2 class="mb-0">
+                <i class="fas fa-calendar-plus"></i> Schedule New Appointment
+            </h2>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        @if (isPatient && currentPatient != null)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Patient</label>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-user me-2"></i>
+                                    <strong>@currentPatient.Name</strong>
+                                    <br />
+                                    <small>Email: @currentPatient.Email</small>
+                                </div>
+                                <input type="hidden" asp-for="PatientId" value="@currentPatient.Id" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label asp-for="PatientId" class="form-label fw-bold">Patient</label>
+                                <select asp-for="PatientId" class="form-select form-select-lg" required>
+                                    <option value="">-- Select Patient --</option>
+                                    @if (ViewBag.Patients != null)
+                                    {
+                                        @foreach (var patient in ViewBag.Patients as IEnumerable<HospitalManagementSystem.Domain.DTO.PatientDTO>)
+                                        {
+                                            <option value="@patient.Id">@patient.Name (@patient.Email)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="PatientId" class="text-danger"></span>
+                            </div>
+                        }
+
+                
+                        <div class="mb-3">
+                            <label asp-for="DoctorId" class="form-label fw-bold">Select Doctor</label>
+                            <select asp-for="DoctorId" class="form-select form-select-lg" required>
+                                <option value="">-- Select Doctor --</option>
+                                @if (ViewBag.Doctors != null)
+                                {
+                                    @foreach (var doctor in ViewBag.Doctors as IEnumerable<HospitalManagementSystem.Domain.DTOs.DoctorDTO>)
+                                    {
+                                        bool isSelected = (ViewBag.SelectedDoctorId != null && doctor.Id == (int)ViewBag.SelectedDoctorId);
+
+                                        <option value="@doctor.Id" selected="@(isSelected ? "selected" : null)">
+                                            @doctor.Name - @doctor.Specialty
+                                            @if (!string.IsNullOrEmpty(doctor.DepartmentName))
+                                            {
+                                                <text>(@doctor.DepartmentName)</text>
+                                            }
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="DoctorId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="AppointmentDate" class="form-label fw-bold">Select Date</label>
+                            <input asp-for="AppointmentDate" class="form-control form-control-lg" type="date"
+                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Select Time Slot</label>
+                            <select name="selectedTime" class="form-select form-select-lg shadow-sm" required>
+                                <option value="">-- Choose a time --</option>
+                                @if (ViewBag.AvailableTimeSlots != null)
+                                {
+                                    foreach (var slot in ViewBag.AvailableTimeSlots as List<string>)
+                                    {
+                                        <option value="@slot">@slot h</option>
+                                    }
+                                }
+                            </select>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle"></i> Appointments are scheduled in 30-minute intervals.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Reason" class="form-label fw-bold">Reason for Visit</label>
+                            <textarea asp-for="Reason" class="form-control" rows="4"
+                                      placeholder="e.g., Regular checkup, Flu symptoms, Follow-up..." required></textarea>
+                            <span asp-validation-for="Reason" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-bold">Additional Notes (Optional)</label>
+                            <textarea asp-for="Notes" class="form-control" rows="4"
+                                      placeholder="Any additional information you'd like the doctor to know..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-warning btn-lg">
+                        <i class="fas fa-calendar-check"></i> Schedule Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
