@@ -51,4 +51,4 @@ On first run, the database is created automatically. The roles, the Admin accoun
 
 ##  Author
 
-**Klaudija Stamenova**, [@klaudijastamenova](https://github.com/klaudijastamenova)
+**Klaudija Stamenova**
